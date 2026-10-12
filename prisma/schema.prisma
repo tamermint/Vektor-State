@@ -57,6 +57,7 @@ model User {
   email           String        @unique
   role            Role          @default(USER)
   emailVerified   DateTime?     @map("email_verified")
+  image           String?
   plan            Plan          @default(FREE)
   paySchedule     PaySchedule?
   bills           Bill[]
@@ -64,7 +65,7 @@ model User {
   baselines       Baseline[]
   expenses        Expense[]
   splurgeGoals    SplurgeGoal[]
-  buffer          Int
+  buffer          Int           @default(20000)
   startingBalance Int?
   accounts        Account[]
   sessions        Session[]
