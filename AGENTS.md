@@ -1,76 +1,59 @@
-# Safe-to-Splurge (repo: Vektor-State): Agent Instructions
+# Vektor-State V2: Agent Instructions
 
 ## Read first, every task
-1. `docs/PILOT_V1_SPEC.md`: behaviour and maths. It uses the repo's own names. Formulas are canonical in **Appendix F**.
-2. `docs/PILOT_V1_REPO_MAP.md`: where things live (files, types, Prisma models), required fixes F1–F10, and the **do-not-create** list. The map wins on names and locations.
-3. `.agents/rules/tutor-mode.md`: the owner is learning engineering on this project. Some work is **protected** (see Ownership).
+1. `docs/PILOT_V2_SPEC.md`: what the system does. Golden scenarios in §19 are the acceptance tests.
+2. `docs/PILOT_V2_REPO_MAP.md`: where things live, names, the schema, dependencies, and the **do-not-create** list. The map wins on names and locations.
+3. `.agents/rules/tutor-mode.md`: the owner is learning engineering on this project. Most of the domain is **protected** (see Ownership).
 
-`TECHNICAL.md` and `README.md` are partly stale. `Dual-memory.md` is out of scope; never implement it.
+Everything in `docs/archive/v1/` is history. Never build from it.
 
 ## What we're building (one paragraph)
-A cash-flow reliability engine:
-- **Money map:** statements become accounts, flows, slack and runway.
-- **Two-cycle engine:** today to the end of next cycle, including credit cards, estimates and a bills pot.
-- **Policy compiler:** the standing transfers the user sets up once in their bank.
-- **Check-in and "Something happened" triage**, narrated by an LLM that never computes numbers.
-- **Forecast-error loop.**
-
-Personal inflation, macro data, energy and fuel scanners and an MCP server are **deferred**; don't build them.
+A household cash-flow engine for life events. It reads 12 months of bank data (Biza openfeed or statement uploads), keeps two append-only logs (transactions and assertions), derives current state as projections, simulates money **day by day** across overlapping events and scenarios, classifies a mode (Normal, Constrained, Triage), and proposes up to three options grouped by what the household gives up. The user adopts a plan and carries out the bank actions themselves. An LLM turns words into **proposed** facts and narrates engine output; it never computes a number.
 
 ## Ownership (Red / Amber / Green)
 
-| Mode | Who writes the code | Tickets and files |
+| Mode | Who writes the code | Areas |
 |---|---|---|
-| **Red** | **Owner only.** Agent gives hints via the ladder in `tutor-mode.md`; no code edits | F1 month-end stepping (`src/domain/schedules/scheduleHelper.ts`); F2 `sydneyToday()` (`src/lib/dates.ts`); F3 + F10 `safeToSplurge`, stub baseline, `planStatus`/drawdown wiring (`src/domain/engine/computeForecast.ts`); `src/domain/engine/accruals.ts`; `src/domain/engine/runway.ts`; `src/domain/policy/policyCompiler.ts`; and the unit tests for these |
-| **Amber** | **Owner writes; agent explains** with generic examples, never the owner's file. If the owner says `BUILD: <ticket>`, the agent builds and the owner reviews | F7 per-cycle attachment (`src/domain/engine/timelineGenerator.ts`); `src/domain/engine/cardSettlement.ts`; `src/domain/ingestion/recurrenceDetector.ts`; `src/domain/moneymap/**`; `src/services/ai/numberGuard.ts`; extensions in `src/domain/types/**` |
-| **Green** | **Agent builds; owner reviews** | Everything else: F4 cents conversion, F5 migration squash, F6 auth fix, F8 guard wiring, ingestion adapters (CSV/XLSX, PDF, SimpleFIN, mock CDR), `reconcile.ts`, `normalize.ts`, `dedupe.ts`, `categorize.ts`, command routes, `src/services/ai/tools.ts`, `aiInsights.ts` changes, `pdfExtractor.ts`, UI, docs |
+| **Red** | **Owner only.** Agent gives hints via the ladder in `tutor-mode.md`; no code edits | `src/domain/schedule/**`, `src/domain/dates/**`, `src/domain/simulator/**`, `src/domain/modes/**`, `src/domain/rules/**`, `src/domain/validator/**`, and their tests; golden scenario fixtures in `docs/fixtures/` |
+| **Amber** | **Owner writes; agent explains** with generic examples. `BUILD: <ticket>` lets the agent build that one ticket | `src/domain/types/**`, `src/domain/options/**`, `src/domain/projections/**`, `src/domain/playbook/**`, `src/domain/attribution/**`, `src/services/persistence/**`, `src/services/ai/numberGuard.ts`, `prisma/schema.prisma` |
+| **Green** | **Agent builds; owner reviews** | Everything else: M0 clean-up, Better Auth, ingestion (`src/services/ingestion/**`), jobs, crypto, notifications, hints, LLM intake and narrator, routes, UI, docs, playbook content drafts |
 
-- If a Green task requires changing a Red or Amber file, **stop and ask.** Describe the change; don't make it.
-- `BUILD: <ticket>` grants builder mode for that one ticket only. It expires when the PR is opened.
-- Run the Green M1 items (F4, F5, F6) first, so the owner's Red work starts on cents-based code.
+- If a Green task needs a Red or Amber file changed, **stop and ask.** Describe the change; don't make it.
+- `BUILD: <ticket>` grants builder mode for that one ticket. It expires when the PR is opened.
 
-## Architecture guardrails (summary; details in the spec and map)
-- `src/domain/**` is pure:
-  - no Prisma, `services/`, `app/`, `process.env`, network, or `new Date()`;
-  - the date for "today" always arrives as `asOf`.
-- **Money:** integer cents everywhere (`z.number().int()`); parse strings with `parseCents`, never `parseFloat`. No money libraries.
-- **Dates:** `Date` at UTC midnight for the Australia/Sydney day. Routes use `sydneyToday()`; feed timestamps go through `epochToSydneyDate()`. No date libraries.
-- **Two doors into the engine:**
-  - Command routes write, and only on an authenticated human action.
-  - The **query door is the in-process tool registry** (`src/services/ai/tools.ts`) plus the read-only `/api/forecast`. There is **no `/api/mcp`** in the pilot.
-  - LLM output never reaches a command route as an argument.
-- **The LLM never computes, rounds, or invents a number.** Every recommendation passes `numberGuard`.
-- **PDF extraction is the only place LLM output becomes data,** and only after `reconcile.ts` passes and the user confirms.
-- **Append-only models** (map §4.3): insert only.
-- **New things:** only the models, types and files the map lists. Anything else goes to `docs/QUESTIONS.md`, and you stop.
+## Architecture guardrails
+- **`src/domain/**` is pure:** no Prisma, `services/`, `app/`, `process.env`, network, or `new Date()`. "Today" arrives as `asOf`.
+- **Money:** integer cents (`z.number().int()`); parse strings with `parseCents`, never `parseFloat`. Foreign amounts carry a currency.
+- **Dates:** Sydney calendar dates stored as UTC-midnight `Date`s. One `sydneyToday()` in services. No date libraries.
+- **Logs are append-only.** `Transaction`, `Assertion`, `Plan`, `AuditEvent`, `IngestBatch`: insert only. Projections are rebuilt, never hand-edited.
+- **Two doors:** command routes write, only on an authenticated human action. Query routes and LLM tools only read. LLM output never reaches a command route as an argument.
+- **The LLM never computes, rounds, estimates or invents a number,** never chooses a mode, never adopts a plan. Every number in narration passes `numberGuard`.
+- **Privacy:** no demographic fields anywhere in the engine or prompts. Raw transaction descriptions and payee names never go to the LLM. No BSB or account numbers stored. Data and LLM inference in Australia.
+- **New things:** only the models, files, folders and dependencies the map lists. Anything else goes to `docs/QUESTIONS.md`, and you stop.
 
 ## Workflow
-1. One branch per ticket: `ticket/<id>-<short-name>`.
-2. **Tests first.**
-   - Green tickets: write the failing test, show it failing, then implement.
-   - Red and Amber tickets: the owner writes the failing test.
-3. Small PRs: aim for under ~300 changed lines, excluding fixtures, lockfiles and migrations.
-4. CI must be green before merge: `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm test`, `pnpm build`.
-5. Commit messages say **why** (conventional prefixes: `feat:`, `fix:`, `test:`, `refactor:`, `chore:`).
-6. **Never weaken, skip or delete a test** to make code pass. If expected values change because the spec changed behaviour (e.g. F3), do it in its own commit and explain why.
-7. Mechanical changes (e.g. the F4 cents conversion) get their own commit, with no behaviour change mixed in.
-8. Every PR follows `.agents/rules/pr-and-review.md`, including **teach-back notes**.
+1. One branch per ticket off `v2`: `v2/<milestone>-<short-name>`.
+2. **Tests first.** Green tickets: write the failing test, show it failing, then implement. Red and Amber: the owner writes the failing test.
+3. Small PRs: under ~300 changed lines, excluding fixtures, lockfiles and migrations.
+4. CI green before merge: `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm test`, `pnpm build`.
+5. Commit messages say **why** (`feat:`, `fix:`, `test:`, `refactor:`, `chore:`, `docs:`).
+6. **Never weaken, skip or delete a test** to make code pass. Expected-value changes go in their own commit with the reason.
+7. Every PR follows `.agents/rules/pr-and-review.md`, including **teach-back notes**.
 
 ## Stop and ask (write in `docs/QUESTIONS.md`, then wait) when:
 - the spec and the map disagree, or neither covers the need;
-- you need a new model, field, enum value, dependency, file outside the map, or name;
+- you need a new model, field, enum value, dependency, file or folder outside the map;
 - a test's expected value would change;
 - the task touches Red or Amber files without a `BUILD:` grant;
-- you'd need to edit an existing migration, use `prisma db push`, or touch auth/session config;
-- an external format or API (a bank's CSV export, PDF layouts, SimpleFIN/Redbark responses) behaves differently from `docs/DATA_SOURCES.md`.
+- you'd need to edit a committed migration, use `prisma db push`, or change auth or encryption settings;
+- Biza, a bank's export format, or a PDF layout behaves differently from what you expected.
 
 ## Commands
 - `pnpm install` · `pnpm dev` · `pnpm test` · `pnpm lint` · `pnpm exec tsc --noEmit` · `pnpm build` · `pnpm test:integration`
-- `pnpm prisma migrate dev --name <name>` (never edit committed migrations after M0)
+- `pnpm prisma migrate dev --name <name>` (never edit committed migrations)
 
 ## Never
-- Log, return to the client, or send to the LLM any SimpleFIN access URL or the `DATA_CONNECTION_KEY`.
-- Send statement files or raw transactions to the LLM, except through `pdfExtractor.ts` with the user's consent flag set.
-- Turn on `NEXT_PUBLIC_TEST_MODE` outside local development. Commit secrets or `.env*` files.
-- Recommend financial products, add affiliate links, suggest putting spending on credit to "create runway", or use shame language in UI copy.
-- Build anything on the deferred list (spec §21) or from `Dual-memory.md`; change the teaser flow or `SplurgeGoal`.
+- Log, return to the client, or send to the LLM: Biza consent references or tokens, encryption keys, webhook secrets, raw statements or raw descriptions.
+- Commit secrets or `.env*` files.
+- Recommend financial products, add affiliate links, suggest credit to create runway, or use shame language in UI copy.
+- Build anything on the map's do-not-create list.

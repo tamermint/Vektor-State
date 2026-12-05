@@ -12,7 +12,7 @@ description: Use when opening a pull request, summarising a set of changes, or r
 <one paragraph>
 
 ## Why
-<link to ticket / spec section / map section, e.g. "Map §7 F1; Spec Appendix F §F1.2">
+<link to ticket / spec section / map section, e.g. "Spec §8.2; Map §3 simulator/">
 
 ## How it was tested
 - Failing test first: <test name> (failed with: <message>)
@@ -34,18 +34,18 @@ Comprehension check for the owner (answer before merging):
 
 | ✔ | Check |
 |---|---|
-| ☐ | Names, types, files and models match `docs/PILOT_V1_REPO_MAP.md`; nothing on the map's "Do NOT create" list |
+| ☐ | Names, files, models and folders match `docs/PILOT_V2_REPO_MAP.md`; nothing on its do-not-create list |
 | ☐ | A test exists that **fails without this change** |
 | ☐ | No existing test weakened, skipped or deleted; expected-value changes are in their own commit, with a reason |
 | ☐ | `src/domain/**` stays pure: no Prisma, `services/`, `app/`, env, network, or `new Date()` |
-| ☐ | Money is integer cents (`parseCents`, never `parseFloat`); no `* 100 / 100` rounding; rounding follows Appendix F §F5 |
-| ☐ | Dates are UTC-midnight Sydney calendar dates; routes use `sydneyToday()`; feed timestamps use `epochToSydneyDate()` |
-| ☐ | Append-only models are only inserted into |
-| ☐ | LLM output never computes numbers or reaches a command route; recommendations pass `numberGuard` |
-| ☐ | Imported data reconciles (`reconcile.ts`); PDF-extracted rows need the user's confirmation before import |
-| ☐ | No SimpleFIN access URL, encryption key or raw statement in logs, client responses or LLM prompts |
-| ☐ | Nothing from the deferred list (spec §21): no personal inflation, macro data, scanners or `/api/mcp` |
-| ☐ | No new dependencies, env vars or models without owner approval |
+| ☐ | Money is integer cents (`parseCents`, never `parseFloat`); foreign amounts carry a currency |
+| ☐ | Dates are Sydney calendar dates; routes use `sydneyToday()` |
+| ☐ | Append-only models (`Transaction`, `Assertion`, `Plan`, `AuditEvent`, `IngestBatch`) are only inserted into; projections are rebuilt, never hand-edited |
+| ☐ | LLM output never computes numbers or reaches a command route; narration passes `numberGuard` |
+| ☐ | Uploaded PDFs reconcile (opening + rows = closing) and extracted rows need the user's confirmation |
+| ☐ | No raw descriptions, payee names, demographic fields, tokens or keys in logs, client responses or LLM prompts |
+| ☐ | Defaults come from `src/domain/config.ts`, not inline numbers |
+| ☐ | No new dependencies, env vars, models or folders without owner approval |
 | ☐ | No Red/Amber files touched without a `BUILD:` grant |
 | ☐ | CI green: lint, typecheck, test, build |
 
