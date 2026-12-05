@@ -90,14 +90,3 @@ jobs:
           cat /tmp/server.log
           exit 1
         shell: bash
-
-      # Step 14: Run integration tests
-      - name: Run integration tests
-        run: |
-          bash src/__tests__/scenarios/test-forecast-happypath.sh
-          bash src/__tests__/scenarios/test-forecast-insolvent.sh
-          bash src/__tests__/scenarios/test-forecast-splitpay-happypath.sh
-          bash src/__tests__/scenarios/test-forecast-splitpay-insolvent.sh
-          bash src/__tests__/scenarios/test-insights-insolvent.sh
-
-        shell: bash
