@@ -6,7 +6,7 @@
 | **Owner** | Vivek |
 | **Read with** | `docs/PILOT_V2_REPO_MAP.md` (where things live, names), `AGENTS.md` (who builds what) |
 | **Supersedes** | Everything in `docs/archive/v1/` |
-| **Decision IDs** | D, R, E, T numbers refer to the owner's Design Decision Log. This spec restates every decision it relies on, so the log is never needed to build |
+| **Decision IDs** | D, R, E, T numbers refer to `docs/decisions/0001-v2-design-baseline.md`. Later decision records may supersede them; this spec is updated in the same PR |
 
 ---
 

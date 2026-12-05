@@ -106,6 +106,8 @@ src/
   lib/                        money.ts, errors.ts, prisma.ts, utils.ts, auth.ts (Better Auth)
 docs/
   PILOT_V2_SPEC.md, PILOT_V2_REPO_MAP.md, QUESTIONS.md, LEARNING_LOG.md
+  decisions/                  accepted decision records (0001 = V2 baseline), append-only
+  proposals/                  trade-off discussions; no authority until accepted
   playbook/                   one JSON or YAML file per event type, versioned, with sources
   fixtures/                   golden scenario inputs and expected outputs (G7–G10)
   archive/v1/

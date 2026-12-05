@@ -7,6 +7,21 @@
 
 Everything in `docs/archive/v1/` is history. Never build from it.
 
+## Which document wins
+1. `AGENTS.md` (this file): rules and ownership.
+2. `docs/decisions/`: accepted decisions. `0001` is the V2 baseline; later records supersede specific IDs.
+3. `docs/PILOT_V2_SPEC.md`: behaviour.
+4. `docs/PILOT_V2_REPO_MAP.md`: names and locations.
+5. `docs/proposals/`: **no authority** until the owner accepts one.
+
+If two of these disagree, follow the higher one and write the conflict in `docs/QUESTIONS.md`.
+
+## Trade-offs and decisions
+- A real trade-off (two reasonable designs, a new dependency, a change to a spec rule) → write a proposal in `docs/proposals/` from its template, then stop.
+- Other agents may add a signed, dated response to an open proposal. Never rewrite another agent's section.
+- **Only the owner decides.** Never fill in a proposal's Decision section, and never treat agreement between agents as a decision.
+- One-line blocking questions go to `docs/QUESTIONS.md`.
+
 ## What we're building (one paragraph)
 A household cash-flow engine for life events. It reads 12 months of bank data (Biza openfeed or statement uploads), keeps two append-only logs (transactions and assertions), derives current state as projections, simulates money **day by day** across overlapping events and scenarios, classifies a mode (Normal, Constrained, Triage), and proposes up to three options grouped by what the household gives up. The user adopts a plan and carries out the bank actions themselves. An LLM turns words into **proposed** facts and narrates engine output; it never computes a number.
 
