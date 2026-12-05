@@ -12,9 +12,9 @@ V2 is a **fresh domain on the existing plumbing.** The infrastructure that works
 
 ## 1. Branching
 
-- All V2 work happens on `v2`, branched from `main` at `16b28f8` (F4 cents conversion merged).
-- One branch per ticket off `v2`: `v2/<milestone>-<short-name>` (for example `v2/m1-assertion-log`).
-- `main` stays as the V1 record until the pilot launches.
+- `main` is the trunk. V2 was merged into it on 5 Dec 2026; the last V1 state is the tag `v1-final`.
+- One branch per ticket off `main`: `<milestone>/<short-name>` (for example `m1/assertion-log`). Merge back through a pull request, so CI runs.
+- Never commit straight to `main`.
 
 ---
 
@@ -211,7 +211,7 @@ No other new dependency without owner approval.
 
 | Milestone | Repo work |
 |---|---|
-| M0 | Create `v2`; delete §2.3; archive §2.4; new `README.md`, `QUESTIONS.md`, `LEARNING_LOG.md`; CI green with an empty `src/domain` |
+| M0 | Delete §2.3; archive §2.4; new `README.md`, `QUESTIONS.md`, `LEARNING_LOG.md`; CI green with an empty `src/domain` |
 | M1 | Better Auth + passkeys + emailed codes; V2 schema and `v2_init`; persistence layer; projections fold; crypto keys |
 | M2 | Upload adapters; Biza client (sandbox first); bootstrap job; money map UI |
 | M3 | Simulator; fixtures in `docs/fixtures/`; golden scenarios as tests |
