@@ -13,7 +13,7 @@ V2 is a **fresh domain on the existing plumbing.** The infrastructure that works
 ## 1. Branching
 
 - `main` is the trunk. V2 was merged into it on 5 Dec 2026; the last V1 state is the tag `v1-final`.
-- One branch per ticket off `main`: `<milestone>/<short-name>` (for example `m1/assertion-log`). Merge back through a pull request, so CI runs.
+- One branch per ticket off `main`: `ticket/v2-<milestone>-<short-name>` (for example `ticket/v2-m1-assertion-log`). The `v2-` prefix keeps them apart from the V1 `ticket/m*` branches. Merge back through a pull request, so CI runs.
 - Never commit straight to `main`.
 
 ---
@@ -38,8 +38,6 @@ V2 is a **fresh domain on the existing plumbing.** The infrastructure that works
 |---|---|
 | `src/proxy.ts` | Keep the Upstash rate limiting. Replace Auth.js session checks with Better Auth's. Next.js 16 runs `proxy.ts` on Node, so the edge/Node auth config split goes away |
 | `prisma/schema.prisma` | Replace V1 models with the V2 schema (§4). Generator `runtime` changes from `vercel-edge` to the Node default |
-| `src/services/ai/aiInsights.ts` | Becomes `src/services/ai/narrator.ts`. Model provider must run inference in Australia (§6, owner approval) |
-| `src/services/ai/forecastOutputTrimmer.ts` | Becomes the narrator's input builder: engine output only, no raw descriptions or demographics |
 | `src/app/page.tsx` | Replaced by the V2 app UI |
 | `package.json` | Dependency changes in §6 |
 
@@ -48,7 +46,7 @@ V2 is a **fresh domain on the existing plumbing.** The infrastructure that works
 | Path | Why |
 |---|---|
 | `src/domain/**` and their tests (`testCalculate*`, `testComputeForecast`, `testTimelineGenerator`, `testInflowGenerator`, `testRecurrenceGenerator`, `testMagicMonth`, `testHelpers`) | V2 domain is rebuilt from scratch by the owner |
-| `src/services/data/**`, `src/services/teaser/**`, `src/services/ai/system-prompt.md` | V1 services |
+| `src/services/data/**`, `src/services/teaser/**`, `src/services/ai/**` (`aiInsights.ts`, `forecastOutputTrimmer.ts`, `system-prompt.md`) | V1 services. Both AI files depend on V1 domain types, so they go with them. M5 writes `narrator.ts` and its input builder fresh; the V1 versions stay readable at tag `v1-final` for reference |
 | `src/app/api/{draft,forecast,insights,onboarding,teaser}/` | V1 routes |
 | `src/app/api/auth/[...nextauth]/`, `src/lib/auth.ts`, `src/lib/auth.config.ts` | Replaced by Better Auth |
 | `src/store/useSplurgeStore.ts` | V1 client store |

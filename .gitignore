@@ -44,3 +44,6 @@ next-env.d.ts
 /prisma/migrations/*
 
 /src/client_config
+
+# generated test output
+/test-results/

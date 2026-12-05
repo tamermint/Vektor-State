@@ -47,7 +47,7 @@ A household cash-flow engine for life events. It reads 12 months of bank data (B
 - **New things:** only the models, files, folders and dependencies the map lists. Anything else goes to `docs/QUESTIONS.md`, and you stop.
 
 ## Workflow
-1. One branch per ticket off `main`: `<milestone>/<short-name>` (for example `m1/assertion-log`). Merge through a pull request; never commit straight to `main`.
+1. One branch per ticket off `main`: `ticket/v2-<milestone>-<short-name>` (for example `ticket/v2-m1-assertion-log`). Merge through a pull request; never commit straight to `main`.
 2. **Tests first.** Green tickets: write the failing test, show it failing, then implement. Red and Amber: the owner writes the failing test.
 3. Small PRs: under ~300 changed lines, excluding fixtures, lockfiles and migrations.
 4. CI green before merge: `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm test`, `pnpm build`.
